@@ -1,33 +1,18 @@
 {
  "variants": {
-  "facing=north,racked=false": {
+  "facing=north": {
    "model": "pgtelegraph:block/duplex_set"
   },
-  "facing=north,racked=true": {
-   "model": "pgtelegraph:block/duplex_set_racked"
-  },
-  "facing=east,racked=false": {
+  "facing=east": {
    "model": "pgtelegraph:block/duplex_set",
    "y": 90
   },
-  "facing=east,racked=true": {
-   "model": "pgtelegraph:block/duplex_set_racked",
-   "y": 90
-  },
-  "facing=south,racked=false": {
+  "facing=south": {
    "model": "pgtelegraph:block/duplex_set",
    "y": 180
   },
-  "facing=south,racked=true": {
-   "model": "pgtelegraph:block/duplex_set_racked",
-   "y": 180
-  },
-  "facing=west,racked=false": {
+  "facing=west": {
    "model": "pgtelegraph:block/duplex_set",
-   "y": 270
-  },
-  "facing=west,racked=true": {
-   "model": "pgtelegraph:block/duplex_set_racked",
    "y": 270
   }
  }

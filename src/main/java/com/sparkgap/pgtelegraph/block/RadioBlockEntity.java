@@ -50,7 +50,6 @@ public abstract class RadioBlockEntity extends RatedBlockEntity implements IHave
     // ---------------- parts bay ----------------
     private net.minecraft.core.NonNullList<net.minecraft.world.item.ItemStack> parts;
     private com.sparkgap.pgtelegraph.parts.Chassis.Stats stats;
-    private int fuseOver;
 
     @Override
     public java.util.List<net.minecraft.world.item.ItemStack> parts() {
@@ -63,6 +62,7 @@ public abstract class RadioBlockEntity extends RatedBlockEntity implements IHave
     public void setParts(java.util.List<net.minecraft.world.item.ItemStack> list) {
         parts = net.minecraft.core.NonNullList.withSize(layout().slots.length, net.minecraft.world.item.ItemStack.EMPTY);
         for (int i = 0; i < list.size() && i < parts.size(); i++) parts.set(i, list.get(i).copy());
+        parts = com.sparkgap.pgtelegraph.parts.Chassis.fit(parts, layout());
         stats = null;
         onPartsChanged();
         setChanged();
@@ -73,14 +73,11 @@ public abstract class RadioBlockEntity extends RatedBlockEntity implements IHave
 
     /** slots a working radio of this kind needs (what used to come fitted) */
     private java.util.EnumSet<com.sparkgap.pgtelegraph.parts.PartSlot> requiredSlots() {
-        var S = com.sparkgap.pgtelegraph.parts.PartSlot.class;
+        // only the oscillator is a must: no oscillator, no carrier and no local oscillator.
+        // The output filter (harmonics) and the receive filter (bandwidth) are improvements
         return switch (layout()) {
-            case TRANSMITTER -> java.util.EnumSet.of(com.sparkgap.pgtelegraph.parts.PartSlot.FUSE,
-                    com.sparkgap.pgtelegraph.parts.PartSlot.PA, com.sparkgap.pgtelegraph.parts.PartSlot.BAND);
-            case RECEIVER -> java.util.EnumSet.of(com.sparkgap.pgtelegraph.parts.PartSlot.FUSE,
-                    com.sparkgap.pgtelegraph.parts.PartSlot.REGULATOR, com.sparkgap.pgtelegraph.parts.PartSlot.LNA,
-                    com.sparkgap.pgtelegraph.parts.PartSlot.IF_FILTER, com.sparkgap.pgtelegraph.parts.PartSlot.BAND);
-            default -> java.util.EnumSet.noneOf(S);
+            case TRANSMITTER, RECEIVER -> java.util.EnumSet.of(com.sparkgap.pgtelegraph.parts.PartSlot.OSC);
+            default -> java.util.EnumSet.noneOf(com.sparkgap.pgtelegraph.parts.PartSlot.class);
         };
     }
 
@@ -119,9 +116,9 @@ public abstract class RadioBlockEntity extends RatedBlockEntity implements IHave
         super.applyImplicitComponents(input);
         var c = input.get(net.minecraft.core.component.DataComponents.CONTAINER);
         if (c != null) {
-            var list = net.minecraft.core.NonNullList.withSize(layout().slots.length, net.minecraft.world.item.ItemStack.EMPTY);
+            var list = net.minecraft.core.NonNullList.withSize(Math.max(16, c.getSlots()), net.minecraft.world.item.ItemStack.EMPTY);
             c.copyInto(list);
-            parts = list;
+            parts = com.sparkgap.pgtelegraph.parts.Chassis.fit(list, layout());
             stats = null;
         }
     }
@@ -154,22 +151,12 @@ public abstract class RadioBlockEntity extends RatedBlockEntity implements IHave
      * half a second blows it - the fuse burns instead of the radio.
      */
     protected boolean fuseOk(double amps) {
-        if (!needsParts()) return true;
-        double rating = stats().fuseA();
-        if (rating == Double.MAX_VALUE) return false; // no fuse fitted: no supply
-        if (amps > rating) {
-            if (++fuseOver >= 10) {
-                int i = layout().indexOf(com.sparkgap.pgtelegraph.parts.PartSlot.FUSE);
-                java.util.List<net.minecraft.world.item.ItemStack> p = new java.util.ArrayList<>(parts());
-                p.set(i, com.sparkgap.pgtelegraph.parts.Wreckage.burnt(p.get(i)));
-                setParts(p);
-                fuseOver = 0;
-                level.playSound(null, worldPosition, net.minecraft.sounds.SoundEvents.FIRE_EXTINGUISH,
-                        net.minecraft.sounds.SoundSource.BLOCKS, 0.5f, 2f);
-                return false;
-            }
-        } else fuseOver = Math.max(0, fuseOver - 1);
-        return true;
+        return true; // the fuse is built in now; a reversed supply still burns the set (see the transmitter)
+    }
+
+    /** the set can make a carrier / tune: it has an oscillator (or needs no parts) */
+    public boolean hasOscillator() {
+        return !needsParts() || stats().hasOsc();
     }
 
     /** FSK (RTTY) mode: the transmitter sends a steady carrier, KEY open shifts it down 170 Hz (space);
@@ -228,12 +215,36 @@ public abstract class RadioBlockEntity extends RatedBlockEntity implements IHave
         sendData();
     }
 
+    /** synced to the client: drift and the fitted oscillator (the parts themselves stay on the server) */
+    private long clientDrift;
+    private String clientOsc = "";
+
+    /** the fitted oscillator's id, "" when none (client: as last synced) */
+    public String oscId() {
+        if (level != null && level.isClientSide) return clientOsc;
+        var o = stats().osc();
+        return o == null ? "" : o.id();
+    }
+
+    /** a required part is missing (client: as last synced) */
+    public boolean missingParts() {
+        return level != null && level.isClientSide ? missingParts != 0 : computeMissing() != 0;
+    }
+
+    public boolean hasAntenna() {
+        return !linkText.isEmpty();
+    }
+
+    public double swr() {
+        return linkSwr;
+    }
+
     /** reference-oscillator drift at this spot's temperature (Hz) */
     public long driftHz() {
         if (level == null) return 0;
+        if (level.isClientSide) return clientDrift;
         double tempC = com.sparkgap.pgtelegraph.radio.Climate.tempC(level, worldPosition);
-        int oi = layout().indexOf(com.sparkgap.pgtelegraph.parts.PartSlot.OSC);
-        var osc = oi < 0 ? null : com.sparkgap.pgtelegraph.parts.PartItem.def(parts().get(oi));
+        var osc = stats().osc();
         if (osc != null && osc.id().equals("osc_gpsdo") && !gpsLock()) {
             // no sky, no GPS: the disciplined oscillator coasts on its OCXO
             double x = Math.max(-1, Math.min(1, (tempC - 25) / 30));
@@ -321,10 +332,13 @@ public abstract class RadioBlockEntity extends RatedBlockEntity implements IHave
         tag.putLong("Freq", freqHz);
         tag.putInt("Mode", mode);
         if (ctcss != 0) tag.putInt("Ctcss", ctcss);
+        if (!clientPacket) tag.putInt("PartsV", 2);
         if (!clientPacket) tag.put("Parts", net.minecraft.world.ContainerHelper.saveAllItems(new net.minecraft.nbt.CompoundTag(),
                 (net.minecraft.core.NonNullList<net.minecraft.world.item.ItemStack>) parts(), true, registries));
         if (clientPacket) {
             tag.putInt("Missing", computeMissing());
+            tag.putLong("Drift", driftHz());
+            tag.putString("Osc", oscId());
             tag.putString("LinkText", linkText);
             tag.putDouble("LinkSwr", linkSwr);
         }
@@ -342,13 +356,17 @@ public abstract class RadioBlockEntity extends RatedBlockEntity implements IHave
             stats = null;
         }
         if (!clientPacket && tag.contains("Parts")) {
-            var list = net.minecraft.core.NonNullList.withSize(layout().slots.length, net.minecraft.world.item.ItemStack.EMPTY);
+            var list = net.minecraft.core.NonNullList.withSize(16, net.minecraft.world.item.ItemStack.EMPTY);
             net.minecraft.world.ContainerHelper.loadAllItems(tag.getCompound("Parts"), list, registries);
-            parts = list;
+            parts = com.sparkgap.pgtelegraph.parts.Chassis.fit(list, layout());
+            // saved before parts were cut down to three: oscillators were optional then
+            if (tag.getInt("PartsV") < 2 && needsParts()) com.sparkgap.pgtelegraph.parts.Chassis.upgradeOld(parts, layout());
             stats = null;
         }
         if (clientPacket) {
             missingParts = tag.getInt("Missing");
+            clientDrift = tag.getLong("Drift");
+            clientOsc = tag.getString("Osc");
             linkText = tag.getString("LinkText");
             linkSwr = tag.getDouble("LinkSwr");
         }

@@ -1,0 +1,23 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "redstone",
+ "key": {
+  "I": {
+   "item": "minecraft:iron_ingot"
+  },
+  "E": {
+   "item": "minecraft:ender_pearl"
+  },
+  "R": {
+   "item": "pgtelegraph:osc_rubidium"
+  }
+ },
+ "pattern": [
+  "IEI",
+  "IRI"
+ ],
+ "result": {
+  "count": 1,
+  "id": "pgtelegraph:osc_cesium"
+ }
+}

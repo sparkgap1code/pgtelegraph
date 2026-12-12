@@ -30,8 +30,9 @@ public class TelegraphPonder implements PonderPlugin {
     public void registerScenes(PonderSceneRegistrationHelper<ResourceLocation> helper) {
         helper.forComponents(id("transmitter"), id("antenna_tuner"), id("lightning_arrester"), id("dummy_load"))
                 .addStoryBoard("radio_station", TelegraphPonder::radioStation);
-        helper.forComponents(id("screwdriver"), id("transmitter"), id("receiver"), id("fuse_20a"), id("pa_100w"), id("band_general"),
-                        id("filter_crystal_500"), id("regulator_linear"), id("lna_standard"))
+        helper.forComponents(id("screwdriver"), id("transmitter"), id("receiver"), id("osc_rc"), id("osc_lc"), id("osc_crystal"), id("osc_tcxo"),
+                        id("osc_ocxo"), id("osc_gpsdo"), id("osc_rubidium"), id("osc_cesium"), id("osc_hydrogen"), id("osc_creative"),
+                        id("filter_crystal_500"), id("lpf_hf"))
                 .addStoryBoard("radio_parts", TelegraphPonder::radioParts);
         helper.forComponents(id("transmitter"), id("receiver"), id("telegraph_key"), id("battery_pack_lead_acid"), id("decoder"))
                 .addStoryBoard("cw_station", TelegraphPonder::cwStation);
@@ -112,8 +113,6 @@ public class TelegraphPonder implements PonderPlugin {
                 .addStoryBoard("operating_selector", TelegraphPonder::operatingSelectorScene);
         helper.forComponents(id("ups"), id("power_panel"))
                 .addStoryBoard("ups_power_panel", TelegraphPonder::upsPowerPanelScene);
-        helper.forComponents(id("equipment_rack"))
-                .addStoryBoard("equipment_rack", TelegraphPonder::equipmentRackScene);
         helper.forComponents(id("dtmf_decoder"))
                 .addStoryBoard("dtmf_decoder", TelegraphPonder::dtmfDecoderScene);
         helper.forComponents(id("aprs_station"), id("mobile_radio"), id("aprs_tracker"))
@@ -1099,15 +1098,15 @@ public class TelegraphPonder implements PonderPlugin {
                 .pointAt(util.vector().topOf(1, 1, 1)).placeNearTarget().attachKeyFrame();
         scene.idle(122);
         scene.overlay().showControls(util.vector().topOf(1, 1, 1), net.createmod.catnip.math.Pointing.DOWN, 40)
-                .rightClick().withItem(new net.minecraft.world.item.ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(ResourceLocation.parse("pgtelegraph:fuse_20a"))));
+                .rightClick().withItem(new net.minecraft.world.item.ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(ResourceLocation.parse("pgtelegraph:osc_crystal"))));
         scene.idle(8);
-        scene.overlay().showText(136).text("A transmitter needs a fuse (20 A for 100 W), a power stage (PA: 10, 50 or 100 W) and a band module that covers the frequency")
+        scene.overlay().showText(136).text("The one part a transmitter must have is an oscillator: without one there is no carrier. Power and band are the set's own")
                 .pointAt(util.vector().topOf(1, 1, 1)).placeNearTarget().attachKeyFrame();
         scene.idle(146);
         scene.overlay().showControls(util.vector().topOf(1, 1, 1), net.createmod.catnip.math.Pointing.DOWN, 40)
                 .rightClick().withItem(new net.minecraft.world.item.ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(ResourceLocation.parse("pgtelegraph:lpf_hf"))));
         scene.idle(8);
-        scene.overlay().showText(162).colored(PonderPalette.BLUE).text("Optional: a low-pass filter stops harmonics (without one the 2nd harmonic is only 25 dB down); a TCXO, OCXO or GPSDO keeps the frequency from drifting")
+        scene.overlay().showText(162).colored(PonderPalette.BLUE).text("Optional: an output filter (low-pass) stops harmonics - without one the 2nd harmonic is only 25 dB down. Pick one whose cutoff is above your frequency")
                 .pointAt(util.vector().topOf(1, 1, 1)).placeNearTarget();
         scene.idle(172);
         scene.world().showSection(util.select().position(5, 1, 1), Direction.DOWN);
@@ -1116,19 +1115,19 @@ public class TelegraphPonder implements PonderPlugin {
                 .rightClick().withItem(new net.minecraft.world.item.ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(ResourceLocation.parse("pgtelegraph:filter_crystal_500"))));
         scene.idle(8);
         scene.idle(12);
-        scene.overlay().showText(115).text("A receiver needs a fuse (2 A), a regulator, a low-noise amplifier (LNA), an IF filter and a band module")
+        scene.overlay().showText(115).text("A receiver too needs only an oscillator; the receive filter is optional")
                 .pointAt(util.vector().topOf(5, 1, 1)).placeNearTarget().attachKeyFrame();
         scene.idle(125);
-        scene.overlay().showText(131).text("The IF filter sets what you hear: 250 or 500 Hz crystal for CW, 2.4 kHz ceramic for voice. The narrower, the less noise")
+        scene.overlay().showText(131).text("The receive filter sets what you hear: 250 or 500 Hz crystal for CW, 2.4 kHz ceramic for voice. The narrower, the less noise")
                 .pointAt(util.vector().topOf(5, 1, 1)).placeNearTarget();
         scene.idle(141);
-        scene.overlay().showText(108).colored(PonderPalette.BLUE).text("Optional: an EMI filter keeps out the hash of nearby machines; a better LNA hears weaker signals")
+        scene.overlay().showText(108).colored(PonderPalette.BLUE).text("The oscillator sets how far the frequency drifts with the weather: RC and LC wander far, crystal 20 ppm, TCXO, OCXO, GPSDO, then rubidium, cesium and hydrogen-maser atomic clocks barely move")
                 .pointAt(util.vector().topOf(5, 1, 1)).placeNearTarget();
         scene.idle(118);
         scene.overlay().showText(121).colored(PonderPalette.GREEN).text("Broken up, a radio keeps its parts inside: carry it away and place it again as it was. Its tooltip lists them")
                 .pointAt(util.vector().topOf(3, 1, 1)).placeNearTarget().attachKeyFrame();
         scene.idle(131);
-        scene.overlay().showText(138).text("A handheld opens its parts with the Parts button on its panel: battery, regulator, LNA, IF filter, power stage and band module")
+        scene.overlay().showText(138).text("A handheld opens its parts with the Parts button on its panel: a battery and a receive filter")
                 .pointAt(util.vector().topOf(3, 1, 1)).placeNearTarget();
         scene.idle(148);
     }
@@ -1144,7 +1143,7 @@ public class TelegraphPonder implements PonderPlugin {
         scene.overlay().showText(133).text("The handheld is a 2 m / 70 cm CW transceiver you carry: 0.5, 1 or 5 W into a rubber-duck antenna, a 7.4 V 14.8 Wh battery")
                 .pointAt(util.vector().topOf(3, 1, 1)).placeNearTarget().attachKeyFrame();
         scene.idle(143);
-        scene.overlay().showText(190).text("Sneak R-click opens its panel: power, frequency, output, squelch - and the Parts button. A new one is empty: fit a battery, regulator, LNA, IF filter, power stage and band module")
+        scene.overlay().showText(190).text("Sneak R-click opens its panel: power, frequency, output, squelch - and the Parts button. A new one is empty: fit a battery (and a receive filter for CW)")
                 .pointAt(util.vector().topOf(3, 1, 1)).placeNearTarget().attachKeyFrame();
         scene.idle(200);
         scene.overlay().showText(133).text("Hold R-click to send like a straight key; in paddle mode left click is dit and right click dah through the built-in keyer")
@@ -1720,28 +1719,6 @@ public class TelegraphPonder implements PonderPlugin {
         scene.overlay().showText(157).colored(PonderPalette.RED).text("Empty hand: new fuses for the blown ones. Sneak: the fuse size, 5 / 10 / 20 / 30 A. A blown fuse makes the lamp blink")
                 .pointAt(util.vector().topOf(3, 1, 3)).placeNearTarget();
         scene.idle(167);
-    }
-
-    static void equipmentRackScene(SceneBuilder scene, SceneBuildingUtil util) {
-        scene.title("equipment_rack", "Equipment racks and grounding");
-        scene.configureBasePlate(0, 0, 7);
-        scene.showBasePlate();
-        scene.idle(10);
-        scene.world().showSection(util.select().fromTo(3, 1, 3, 3, 3, 3), Direction.DOWN);
-        scene.idle(8);
-        scene.overlay().showText(124).text("Equipment racks stack into one steel frame. Set the station's boxes in and around it")
-                .pointAt(util.vector().topOf(3, 2, 3)).placeNearTarget().attachKeyFrame();
-        scene.idle(134);
-        scene.world().showSection(util.select().fromTo(4, 1, 3, 4, 1, 3), Direction.DOWN);
-        scene.idle(8);
-        scene.overlay().showText(169).text("Racks that touch are one piece of metal: ground any one of them - a grounding rod or a ground mat - and the whole group is ground")
-                .pointAt(util.vector().topOf(4, 1, 3)).placeNearTarget().attachKeyFrame();
-        scene.idle(179);
-        scene.world().showSection(util.select().fromTo(2, 3, 3, 2, 3, 3), Direction.DOWN);
-        scene.idle(8);
-        scene.overlay().showText(152).colored(PonderPalette.BLUE).text("A lightning arrester touching any rack of a grounded group counts as grounded - no separate ground wire for each")
-                .pointAt(util.vector().topOf(2, 3, 3)).placeNearTarget();
-        scene.idle(162);
     }
 
     static void dtmfDecoderScene(SceneBuilder scene, SceneBuildingUtil util) {

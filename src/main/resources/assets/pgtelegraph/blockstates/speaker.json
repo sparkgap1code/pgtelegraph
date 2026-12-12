@@ -1,32 +1,17 @@
 {
  "variants": {
-  "facing=north,racked=false": {
+  "facing=north": {
    "model": "pgtelegraph:block/speaker"
   },
-  "facing=north,racked=true": {
-   "model": "pgtelegraph:block/speaker"
-  },
-  "facing=east,racked=false": {
+  "facing=east": {
    "model": "pgtelegraph:block/speaker",
    "y": 90
   },
-  "facing=east,racked=true": {
-   "model": "pgtelegraph:block/speaker",
-   "y": 90
-  },
-  "facing=south,racked=false": {
+  "facing=south": {
    "model": "pgtelegraph:block/speaker",
    "y": 180
   },
-  "facing=south,racked=true": {
-   "model": "pgtelegraph:block/speaker",
-   "y": 180
-  },
-  "facing=west,racked=false": {
-   "model": "pgtelegraph:block/speaker",
-   "y": 270
-  },
-  "facing=west,racked=true": {
+  "facing=west": {
    "model": "pgtelegraph:block/speaker",
    "y": 270
   }

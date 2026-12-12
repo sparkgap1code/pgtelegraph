@@ -91,16 +91,17 @@ public class TransmitterBlockEntity extends RadioBlockEntity implements RfMetera
         return 100;
     }
 
+    /** the set's own output stage: as strong as its panel goes */
     protected double paMaxW() {
-        return stats().paMaxW();
+        return maxPanelW();
     }
 
     protected double paEff() {
-        return stats().paEfficiency();
+        return 0.6;
     }
 
     protected boolean bandOk() {
-        return stats().covers(freqHz);
+        return freqHz >= MIN_HZ && freqHz <= MAX_HZ;
     }
 
     protected double nominalV() {
@@ -171,7 +172,6 @@ public class TransmitterBlockEntity extends RadioBlockEntity implements RfMetera
 
     private double reflected;
     private boolean fskSpace;
-    private int wearTicks;
 
     /** output the PA is asked for: the panel setting, limited by the fitted PA */
     protected double targetW() {
@@ -237,7 +237,7 @@ public class TransmitterBlockEntity extends RadioBlockEntity implements RfMetera
                 + (standby != null ? Math.abs(standby.current()) : 0);
         boolean supplied = fuseOk(supplyA);
         if (standby != null && standby.getState() != supplied) standby.setState(supplied);
-        boolean canSend = supplied && paMaxW() > 0 && bandOk();
+        boolean canSend = supplied && paMaxW() > 0 && bandOk() && hasOscillator();
         boolean in = keyInput();
         boolean useFsk = mode == FSK && spreadHz() <= 0;
         fskSpace = useFsk && !in;
@@ -268,7 +268,6 @@ public class TransmitterBlockEntity extends RadioBlockEntity implements RfMetera
             heat += rfOut - kept;
             rfOut = kept;
         }
-        wearPa();
         if (rfOut > 0 && link != null) {
             reflected = RfChain.deliver(level, worldPosition, link, emitHz() - (fskSpace ? FSK_SHIFT : 0), rfOut, spreadHz(), spreadHz() > 0 ? null : harmonics());
             heat += reflected;
@@ -299,23 +298,18 @@ public class TransmitterBlockEntity extends RadioBlockEntity implements RfMetera
         setShown((float) rfOut);
     }
 
-    /** keyed time wears the PA; at the end of its life it fails */
-    private void wearPa() {
-        if (++wearTicks < 20) return;
-        wearTicks = 0;
-        int i = layout().indexOf(com.sparkgap.pgtelegraph.parts.PartSlot.PA);
-        if (i < 0) return;
-        net.minecraft.world.item.ItemStack pa = parts().get(i);
-        if (com.sparkgap.pgtelegraph.parts.PartItem.def(pa) == null) return;
-        int t = pa.getOrDefault(com.sparkgap.pgtelegraph.PgTelegraph.PART_WEAR.get(), 0) + 20;
-        pa.set(com.sparkgap.pgtelegraph.PgTelegraph.PART_WEAR.get(), t);
-        if (t >= com.sparkgap.pgtelegraph.parts.PartItem.PA_LIFE_TICKS) {
-            java.util.List<net.minecraft.world.item.ItemStack> p = new java.util.ArrayList<>(parts());
-            p.set(i, com.sparkgap.pgtelegraph.parts.Wreckage.burnt(pa));
-            setParts(p);
-            level.playSound(null, worldPosition, net.minecraft.sounds.SoundEvents.FIRE_EXTINGUISH,
-                    net.minecraft.sounds.SoundSource.BLOCKS, 0.5f, 1.5f);
-        } else if (t % 2400 == 0) invalidateStats();
+
+    /** what the panel shows: RF out now (W), the power setting and the most it goes to */
+    public float rfOutW() {
+        return shownRf;
+    }
+
+    public int powerSettingW() {
+        return panelW();
+    }
+
+    public int maxPowerW() {
+        return maxPanelW();
     }
 
     private void setShown(float w) {

@@ -1,32 +1,17 @@
 {
  "variants": {
-  "facing=north,racked=false": {
+  "facing=north": {
    "model": "pgtelegraph:block/submarine_cable"
   },
-  "facing=north,racked=true": {
-   "model": "pgtelegraph:block/submarine_cable"
-  },
-  "facing=east,racked=false": {
+  "facing=east": {
    "model": "pgtelegraph:block/submarine_cable",
    "y": 90
   },
-  "facing=east,racked=true": {
-   "model": "pgtelegraph:block/submarine_cable",
-   "y": 90
-  },
-  "facing=south,racked=false": {
+  "facing=south": {
    "model": "pgtelegraph:block/submarine_cable",
    "y": 180
   },
-  "facing=south,racked=true": {
-   "model": "pgtelegraph:block/submarine_cable",
-   "y": 180
-  },
-  "facing=west,racked=false": {
-   "model": "pgtelegraph:block/submarine_cable",
-   "y": 270
-  },
-  "facing=west,racked=true": {
+  "facing=west": {
    "model": "pgtelegraph:block/submarine_cable",
    "y": 270
   }

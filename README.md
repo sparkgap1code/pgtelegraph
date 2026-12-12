@@ -30,7 +30,7 @@ sight with terrain, fading — so what you hear depends on frequency, antenna, h
   antennas from long wires to Yagis, dishes and helices, coax with loss, tuners, SWR meter,
   **VNA** with Smith chart, lightning and lightning arresters, CTCSS tone squelch, repeaters,
   DTMF remote control, APRS position reports, vehicle radios for Create contraptions.
-- **Power for the shack** — 13.8 V supply, UPS, fused distribution panel, power lamps, equipment racks.
+- **Power for the shack** — 13.8 V supply, UPS, fused distribution panel, power lamps.
 - **Broadcast and media** — AM/FM broadcast stations, records, PA systems, SSTV, analog TV with
   cameras, bodycams, FPV goggles and VCRs.
 - **Space** — launch your own CubeSats (beacons, transponders, SSTV), NOAA-style weather

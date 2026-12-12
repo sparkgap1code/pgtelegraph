@@ -33,11 +33,10 @@ public class LightningArresterBlock extends Block implements RfPort {
     }
 
     static boolean isGround(Level level, BlockPos p) {
-        if (Rack.isRack(level.getBlockState(p))) return EquipmentRackBlock.grounded(level, p);
         return isEarth(level, p);
     }
 
-    /** a ground mat or a Power Grid grounding rod (not a rack) */
+    /** a ground mat or a Power Grid grounding rod */
     static boolean isEarth(Level level, BlockPos p) {
         BlockState s = level.getBlockState(p);
         if (s.getBlock() instanceof GroundMatBlock) return true;

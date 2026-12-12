@@ -240,8 +240,7 @@ public record AntennaLink(BlockPos feed, Kind kind, double lengthM, double f0MHz
                     : passThrough(level.getBlockState(c))
                     ? tunerLinks(level, c) : CoaxBlock.links(level, c);
             for (BlockPos n : next) {
-                if (com.sparkgap.pgtelegraph.block.Rack.separateLines(level, c, n)
-                        || com.sparkgap.pgtelegraph.block.CoaxBindings.separate(level, c, n)) continue; // two sets' own feed lines
+                if (com.sparkgap.pgtelegraph.block.CoaxBindings.separate(level, c, n)) continue; // two sets' own feed lines
                 if (!parent.containsKey(n)) {
                     parent.put(n, c);
                     queue.add(n);

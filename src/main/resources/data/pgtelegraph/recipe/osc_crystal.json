@@ -1,0 +1,23 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "redstone",
+ "key": {
+  "N": {
+   "item": "minecraft:iron_nugget"
+  },
+  "Q": {
+   "item": "minecraft:quartz"
+  },
+  "R": {
+   "item": "minecraft:redstone"
+  }
+ },
+ "pattern": [
+  "NQN",
+  " R "
+ ],
+ "result": {
+  "count": 1,
+  "id": "pgtelegraph:osc_crystal"
+ }
+}

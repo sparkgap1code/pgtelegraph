@@ -1,63 +1,33 @@
 {
  "variants": {
-  "facing=north,lit=false,racked=false": {
+  "facing=north,lit=false": {
    "model": "pgtelegraph:block/linear_amplifier"
   },
-  "facing=north,lit=false,racked=true": {
-   "model": "pgtelegraph:block/linear_amplifier_racked"
-  },
-  "facing=north,lit=true,racked=false": {
+  "facing=north,lit=true": {
    "model": "pgtelegraph:block/linear_amplifier_lit"
   },
-  "facing=north,lit=true,racked=true": {
-   "model": "pgtelegraph:block/linear_amplifier_lit_racked"
-  },
-  "facing=east,lit=false,racked=false": {
+  "facing=east,lit=false": {
    "model": "pgtelegraph:block/linear_amplifier",
    "y": 90
   },
-  "facing=east,lit=false,racked=true": {
-   "model": "pgtelegraph:block/linear_amplifier_racked",
-   "y": 90
-  },
-  "facing=east,lit=true,racked=false": {
+  "facing=east,lit=true": {
    "model": "pgtelegraph:block/linear_amplifier_lit",
    "y": 90
   },
-  "facing=east,lit=true,racked=true": {
-   "model": "pgtelegraph:block/linear_amplifier_lit_racked",
-   "y": 90
-  },
-  "facing=south,lit=false,racked=false": {
+  "facing=south,lit=false": {
    "model": "pgtelegraph:block/linear_amplifier",
    "y": 180
   },
-  "facing=south,lit=false,racked=true": {
-   "model": "pgtelegraph:block/linear_amplifier_racked",
-   "y": 180
-  },
-  "facing=south,lit=true,racked=false": {
+  "facing=south,lit=true": {
    "model": "pgtelegraph:block/linear_amplifier_lit",
    "y": 180
   },
-  "facing=south,lit=true,racked=true": {
-   "model": "pgtelegraph:block/linear_amplifier_lit_racked",
-   "y": 180
-  },
-  "facing=west,lit=false,racked=false": {
+  "facing=west,lit=false": {
    "model": "pgtelegraph:block/linear_amplifier",
    "y": 270
   },
-  "facing=west,lit=false,racked=true": {
-   "model": "pgtelegraph:block/linear_amplifier_racked",
-   "y": 270
-  },
-  "facing=west,lit=true,racked=false": {
+  "facing=west,lit=true": {
    "model": "pgtelegraph:block/linear_amplifier_lit",
-   "y": 270
-  },
-  "facing=west,lit=true,racked=true": {
-   "model": "pgtelegraph:block/linear_amplifier_lit_racked",
    "y": 270
   }
  }

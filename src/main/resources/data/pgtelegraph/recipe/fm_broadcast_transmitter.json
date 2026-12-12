@@ -15,7 +15,7 @@
    "tag": "c:ingots/iron"
   },
   "B": {
-   "item": "pgtelegraph:band_vhf_uhf"
+   "item": "pgtelegraph:lpf_vhf"
   }
  },
  "pattern": [

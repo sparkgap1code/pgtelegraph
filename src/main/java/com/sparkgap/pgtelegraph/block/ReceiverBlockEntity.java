@@ -91,6 +91,11 @@ public class ReceiverBlockEntity extends RadioBlockEntity implements AmpFed, Pow
         return WFM;
     }
 
+    /** what the panel shows: signal level (dBm) and whether the set is on */
+    public float signalDbm() {
+        return shownDbm;
+    }
+
     public int passbandHz() {
         int part = stats().filterHz();
         return switch (mode) {
@@ -186,7 +191,7 @@ public class ReceiverBlockEntity extends RadioBlockEntity implements AmpFed, Pow
             rl = level.getBlockEntity(rl.amplifier()) instanceof LinearAmplifierBlockEntity amp ? amp.outLink() : null;
             bypassDb = 0.3 + (link.coaxLossDb10() * Math.sqrt(fMHz() / 10));
         }
-        if (!pw || rl == null || !stats().covers(freqHz)) {
+        if (!pw || rl == null || !stats().covers(freqHz) || !hasOscillator()) {
             setOut(false);
             if (!channel.signals.isEmpty()) {
                 channel.clear();

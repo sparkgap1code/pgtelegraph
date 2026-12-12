@@ -59,6 +59,10 @@ public record PartDef(String id, PartSlot slot, boolean handheld, boolean base,
 
     /** creative radios: every frequency */
     public static final PartDef CREATIVE_BAND = band("creative_band", 10_000L, 30_000_000_000L, false, true, 0);
+    /** what a fixed transmitter or receiver tunes: everything */
+    public static final PartDef GENERAL_BAND = band("general_band", 10_000L, 30_000_000_000L, false, true, 0);
+    /** what a handheld tunes: 2 m and 70 cm */
+    public static final PartDef HANDHELD_BAND = band("band_dual", 144_000_000L, 440_000_000L, true, false, 0);
 
     private static PartDef base(String id, PartSlot slot, boolean hh, boolean bs) {
         return new PartDef(id, slot, hh, bs, null, 0, 0, false, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0);
@@ -126,40 +130,26 @@ public record PartDef(String id, PartSlot slot, boolean handheld, boolean base,
         add(battery("battery_lifepo4", Chemistry.LIFEPO4, 6.4, 19.2, true));
         add(battery("battery_nimh", Chemistry.NIMH, 7.2, 14.4, false));
         add(battery("battery_alkaline", Chemistry.ALKALINE, 9.0, 22.5, false));
-        add(fuse("fuse_2a", 2));
-        add(fuse("fuse_5a", 5));
-        add(fuse("fuse_10a", 10));
-        add(fuse("fuse_20a", 20));
-        add(regulator("regulator_linear", 0, 0.75));
-        add(regulator("regulator_switching", 3, 0.92));
-        add(lna("lna_standard", -140));
-        add(lna("lna_low_noise", -143));
+        // receive filters
         add(filter("filter_ceramic_2k4", 2400));
         add(filter("filter_crystal_500", 500));
         add(filter("filter_crystal_250", 250));
-        add(pa("pa_handheld_0w5", 0.5, 0.5, true));
-        add(pa("pa_handheld_5w", 5, 0.5, true));
-        add(pa("pa_handheld_8w", 8, 0.4, true));
-        add(pa("pa_10w", 10, 0.6, false));
-        add(pa("pa_50w", 50, 0.6, false));
-        add(pa("pa_100w", 100, 0.6, false));
-        add(band("band_2m", 144_000_000L, 148_000_000L, true, false, 0));
-        add(band("band_70cm", 430_000_000L, 440_000_000L, true, false, 0));
-        add(band("band_dual", 144_000_000L, 440_000_000L, true, false, 0));
-        add(band("band_lf_mf", 10_000L, 3_000_000L, false, true, 0));
-        add(band("band_hf", 1_800_000L, 54_000_000L, false, true, 0));
-        add(band("band_vhf_uhf", 50_000_000L, 1_300_000_000L, false, true, 0));
-        add(band("band_microwave", 1_000_000_000L, 30_000_000_000L, false, true, 0));
-        add(band("band_general", 10_000L, 30_000_000_000L, false, true, 3));
+        // output filters
         add(lpf("lpf_lf", 3_000_000L, 50));
         add(lpf("lpf_hf", 55_000_000L, 50));
         add(lpf("lpf_vhf", 160_000_000L, 50));
         add(lpf("lpf_uhf", 480_000_000L, 50));
-        add(emiFilter("emi_filter", 20));
-        add(emiFilter("emi_filter_ferrite", 30));
+        // oscillators, worst-case drift over +-30 C (ppm)
+        add(osc("osc_rc", 20_000));
+        add(osc("osc_lc", 500));
+        add(osc("osc_crystal", 20));
         add(osc("osc_tcxo", 2));
         add(osc("osc_ocxo", 0.1));
         add(osc("osc_gpsdo", 0.001));
+        add(osc("osc_rubidium", 5e-5));
+        add(osc("osc_cesium", 5e-6));
+        add(osc("osc_hydrogen", 5e-7));
+        add(osc("osc_creative", 0));
     }
 
     /** Dual band covers only 2 m and 70 cm, not everything between. */

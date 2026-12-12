@@ -8,11 +8,15 @@ public enum PartSlot {
         return "pgtelegraph.slot." + name().toLowerCase(java.util.Locale.ROOT);
     }
 
-    /** Slot layouts (index = menu slot). New slots are only ever appended. */
+    /**
+         * Slot layouts (index = menu slot). Only the oscillator, the output (low-pass) filter and the
+         * receive filter are parts; power, band and front end belong to the set itself. Lists saved
+         * under an older layout are sorted back into place by {@link Chassis#fit}.
+         */
     public enum Layout {
-        HANDHELD(BATTERY, REGULATOR, LNA, IF_FILTER, PA, BAND),
-        TRANSMITTER(FUSE, PA, BAND, LPF, OSC),
-        RECEIVER(FUSE, REGULATOR, LNA, IF_FILTER, BAND, EMI_FILTER, OSC);
+        HANDHELD(BATTERY, IF_FILTER),
+        TRANSMITTER(OSC, LPF),
+        RECEIVER(OSC, IF_FILTER);
 
         public final PartSlot[] slots;
 

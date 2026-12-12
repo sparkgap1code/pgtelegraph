@@ -1,63 +1,33 @@
 {
  "variants": {
-  "energized=false,facing=north,racked=false": {
+  "energized=false,facing=north": {
    "model": "pgtelegraph:block/decoder"
   },
-  "energized=false,facing=north,racked=true": {
-   "model": "pgtelegraph:block/decoder_racked"
-  },
-  "energized=true,facing=north,racked=false": {
+  "energized=true,facing=north": {
    "model": "pgtelegraph:block/decoder_on"
   },
-  "energized=true,facing=north,racked=true": {
-   "model": "pgtelegraph:block/decoder_on_racked"
-  },
-  "energized=false,facing=east,racked=false": {
+  "energized=false,facing=east": {
    "model": "pgtelegraph:block/decoder",
    "y": 90
   },
-  "energized=false,facing=east,racked=true": {
-   "model": "pgtelegraph:block/decoder_racked",
-   "y": 90
-  },
-  "energized=true,facing=east,racked=false": {
+  "energized=true,facing=east": {
    "model": "pgtelegraph:block/decoder_on",
    "y": 90
   },
-  "energized=true,facing=east,racked=true": {
-   "model": "pgtelegraph:block/decoder_on_racked",
-   "y": 90
-  },
-  "energized=false,facing=south,racked=false": {
+  "energized=false,facing=south": {
    "model": "pgtelegraph:block/decoder",
    "y": 180
   },
-  "energized=false,facing=south,racked=true": {
-   "model": "pgtelegraph:block/decoder_racked",
-   "y": 180
-  },
-  "energized=true,facing=south,racked=false": {
+  "energized=true,facing=south": {
    "model": "pgtelegraph:block/decoder_on",
    "y": 180
   },
-  "energized=true,facing=south,racked=true": {
-   "model": "pgtelegraph:block/decoder_on_racked",
-   "y": 180
-  },
-  "energized=false,facing=west,racked=false": {
+  "energized=false,facing=west": {
    "model": "pgtelegraph:block/decoder",
    "y": 270
   },
-  "energized=false,facing=west,racked=true": {
-   "model": "pgtelegraph:block/decoder_racked",
-   "y": 270
-  },
-  "energized=true,facing=west,racked=false": {
+  "energized=true,facing=west": {
    "model": "pgtelegraph:block/decoder_on",
-   "y": 270
-  },
-  "energized=true,facing=west,racked=true": {
-   "model": "pgtelegraph:block/decoder_on_racked",
    "y": 270
   }
  }

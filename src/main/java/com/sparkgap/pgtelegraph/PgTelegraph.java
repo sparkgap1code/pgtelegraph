@@ -712,8 +712,6 @@ public class PgTelegraph {
             () -> new com.sparkgap.pgtelegraph.block.ReceiverBlock(device(MapColor.COLOR_PURPLE, SoundType.METAL), () -> PgTelegraph.CREATIVE_RECEIVER_BE.get()));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.sparkgap.pgtelegraph.block.CreativeReceiverBlockEntity>> CREATIVE_RECEIVER_BE =
             be("creative_receiver", (p, st) -> new com.sparkgap.pgtelegraph.block.CreativeReceiverBlockEntity(PgTelegraph.CREATIVE_RECEIVER_BE.get(), p, st), CREATIVE_RECEIVER);
-    public static final DeferredBlock<com.sparkgap.pgtelegraph.block.EquipmentRackBlock> EQUIPMENT_RACK = block("equipment_rack",
-            () -> new com.sparkgap.pgtelegraph.block.EquipmentRackBlock(device(MapColor.COLOR_BLACK, SoundType.METAL).noOcclusion()));
     public static final DeferredBlock<com.sparkgap.pgtelegraph.block.PowerPanelBlock> POWER_PANEL = block("power_panel",
             () -> new com.sparkgap.pgtelegraph.block.PowerPanelBlock(device(MapColor.COLOR_RED, SoundType.METAL)));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.sparkgap.pgtelegraph.block.PowerPanelBlockEntity>> POWER_PANEL_BE =
@@ -807,7 +805,7 @@ public class PgTelegraph {
             "elt", "repair_kit", "license", "logbook", "qsl_card", "cipher_machine"
 , "launch_pad", "rocket", "cubesat", "satellite_tracker"
 , "ionosonde", "qso_robot", "tape_recorder", "magnetic_tape", "coax_switch", "phased_array",
-            "sstv_monitor", "rocket_medium", "rocket_heavy", "broadcast_transmitter", "fm_broadcast_transmitter", "tv_transmitter", "tv_receiver", "broadcast_radio", "power_supply", "ups", "power_panel", "equipment_rack", "operating_selector", "dtmf_decoder", "aprs_station", "aprs_tracker", "nanovna", "patch_cord", "mobile_radio", "field_phone", "duplex_set", "line_test_set", "submarine_cable", "mirror_galvanometer", "telegraph_repeater", "creative_transmitter", "creative_receiver", "creative_antenna", "line_simulator", "audio_amplifier", "speaker", "horn_speaker", "jammer", "manpack_radio", "inline_lna", "fpv_goggles", "blank_record", "recorded_disc"
+            "sstv_monitor", "rocket_medium", "rocket_heavy", "broadcast_transmitter", "fm_broadcast_transmitter", "tv_transmitter", "tv_receiver", "broadcast_radio", "power_supply", "ups", "power_panel", "operating_selector", "dtmf_decoder", "aprs_station", "aprs_tracker", "nanovna", "patch_cord", "mobile_radio", "field_phone", "duplex_set", "line_test_set", "submarine_cable", "mirror_galvanometer", "telegraph_repeater", "creative_transmitter", "creative_receiver", "creative_antenna", "line_simulator", "audio_amplifier", "speaker", "horn_speaker", "jammer", "manpack_radio", "inline_lna", "fpv_goggles", "blank_record", "recorded_disc"
 , "microphone", "camera", "bodycam", "camcorder", "video_tape", "vcr", "photo", "tv_camera", "sstv_transmitter"
 //SHOWNX
     ));

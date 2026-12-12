@@ -83,14 +83,29 @@ public class PartItem extends Item {
                 tip.add(kv("pgtelegraph.part.stopband", String.format(Locale.ROOT, "-%.0f dB", def.regNoiseDb())));
             }
             case EMI_FILTER -> tip.add(kv("pgtelegraph.part.emi_reject", String.format(Locale.ROOT, "-%.0f dB", def.regNoiseDb())));
-            case OSC -> tip.add(kv("pgtelegraph.part.stability", "\u00b1" + (def.rxNoiseDbm() < 1
-                    ? String.format(Locale.ROOT, "%.1f", def.rxNoiseDbm()) : String.format(Locale.ROOT, "%.0f", def.rxNoiseDbm())) + " ppm"));
+            case OSC -> {
+                double ppm = def.rxNoiseDbm();
+                tip.add(kv("pgtelegraph.part.stability", ppm == 0 ? "0"
+                        : "\u00b1" + java.math.BigDecimal.valueOf(ppm).stripTrailingZeros().toPlainString() + " ppm"));
+                // what that means on the dial: the worst drift at 7 MHz and at 145 MHz
+                tip.add(kv("pgtelegraph.part.drift_at", driftText(7e6 * ppm * 1e-6) + " @ 7 MHz, "
+                        + driftText(145e6 * ppm * 1e-6) + " @ 145 MHz"));
+                if (def.id().equals("osc_gpsdo")) tip.add(Component.literal(" ").append(Component.translatable("pgtelegraph.part.gps_sky"))
+                        .withStyle(ChatFormatting.GRAY));
+            }
             case BAND -> {
                 tip.add(kv("pgtelegraph.part.range", def.id().equals("band_dual") ? "144-148 / 430-440 MHz"
                         : RadioMath.formatMHz(def.bandMinHz() / 1e6) + " - " + RadioMath.formatMHz(def.bandMaxHz() / 1e6)));
                 if (def.bandNfPenaltyDb() > 0) tip.add(kv("pgtelegraph.part.rx_noise", String.format(Locale.ROOT, "+%.0f dB", def.bandNfPenaltyDb())));
             }
         }
+    }
+
+    private static String driftText(double hz) {
+        if (hz >= 1000) return String.format(Locale.ROOT, "\u00b1%.1f kHz", hz / 1000);
+        if (hz >= 1) return String.format(Locale.ROOT, "\u00b1%.0f Hz", hz);
+        if (hz >= 0.001) return String.format(Locale.ROOT, "\u00b1%.3f Hz", hz);
+        return "\u00b10 Hz";
     }
 
     @Override
